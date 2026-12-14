@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나는 어떤 곤충일까</title>
+<meta name="claude:search" content="책 『곤충도 고민이 많다』 부록의 곤충별 MBTI를 바탕으로 한 성격 유형 게임. 숲속 상황 13개에 답하면 나와 닮은 곤충과 그 곤충의 고민, 같은 유형의 곤충 친구들을 보여 준다. 초록 들판 색감의 모바일용 심리 테스트이며, 다시 할 때마다 찾은 곤충이 31칸 도감에 하나씩 채워진다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff0b8,#102014);--card:light-dark(#fffdf4,#1b3121);--ink:light-dark(#1b2a14,#eef6dc);--sub:light-dark(#4d5f3e,#b5c9a0);--acc:#ff5a36;--leaf:light-dark(#3f7d20,#8fd16a);--line:light-dark(#c4dc94,#2d4a32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#start .hero{background:var(--leaf);color:#fff;border-radius:28px;padding:28px 22px 24px;position:relative;overflow:hidden}
+#start .bugs{font-size:46px;letter-spacing:6px;line-height:1.3;margin-bottom:14px}
+#start h1{font-size:44px}
+#start p{margin:12px 0 0;font-size:17px;opacity:.95}
+.go{display:block;width:100%;min-height:56px;margin-top:20px;border:0;border-radius:18px;background:var(--acc);color:#fff;font-family:Jua,sans-serif;font-size:22px}
+.meta{font-size:14px;color:var(--sub);margin-top:14px}
+</style>
+<div class="wrap">
+<section id="start">
+  <div class="hero">
+    <div class="bugs" aria-hidden="true">🐝🦋🐞🐜🦗🕷️</div>
+    <h1>나는 어떤 곤충일까?</h1>
+    <p>숲속에서 벌어지는 13가지 상황에 답해 보세요. 『곤충도 고민이 많다』에 나오는 30종 곤충 가운데 나와 가장 닮은 곤충을 찾아 드려요.</p>
+  </div>
+  <button class="go" id="goBtn">숲으로 들어가기</button>
+  <p class="meta">약 2분 · 조용주 『곤충도 고민이 많다』(데이원) 부록 ‘MBTI로 살펴보는 곤충’ 바탕</p>
+</section>
+
+<style>
+#quiz{display:none}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.qn{font-size:15px;color:var(--sub);margin:16px 0 6px}
+#qText{font-size:30px;margin-bottom:20px}
+.opt{display:block;width:100%;text-align:start;min-height:64px;padding:16px 18px;margin-bottom:12px;border:2px solid var(--line);border-radius:18px;background:var(--card);font-size:17px;transition:transform .12s,border-color .12s}
+.opt:hover{border-color:var(--leaf)}
+.opt:active{transform:scale(.98)}
+.back{border:0;background:none;color:var(--sub);font-size:15px;min-height:44px;padding:0}
+</style>
+<section id="quiz" aria-live="polite">
+  <div class="bar"><i id="prog"></i></div>
+  <p class="qn" id="qNum"></p>
+  <h2 id="qText"></h2>
+  <div id="opts"></div>
+  <button class="back" id="backBtn">← 이전 질문</button>
+</section>
+
+<style>
+#result{display:none}
+.rc{background:var(--card);border-radius:28px;overflow:hidden;border:2px solid var(--line)}
+.rtop{background:var(--leaf);color:#fff;padding:26px 22px;text-align:center}
+.remo{font-size:84px;line-height:1}
+.rtype{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;background:rgba(0,0,0,.2);font-family:Jua,sans-serif;font-size:20px;letter-spacing:2px}
+.rtop h2{font-size:46px;margin-top:10px}
+.rnick{font-size:19px;margin-top:6px}
+.rbody{padding:22px}
+.note{font-size:14px;color:var(--sub);background:var(--bg);border-radius:12px;padding:10px 12px;margin:0 0 16px}
+.worry{border-left:5px solid var(--acc);padding:4px 0 4px 14px;margin-bottom:20px}
+.worry small{display:block;font-size:14px;color:var(--sub)}
+.worry b{font-family:Jua,sans-serif;font-weight:400;font-size:24px;line-height:1.25}
+.trait{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}
+.trait span{display:grid;place-items:center;height:44px;border-radius:12px;background:var(--leaf);color:#fff;font-family:Jua,sans-serif;font-size:22px}
+.hid{margin:0 0 6px;font-size:16px;line-height:1.7}
+.trait p{margin:0;padding-top:8px;font-size:16px}
+.axes{margin:22px 0 4px;padding:16px;border-radius:18px;background:var(--bg)}
+.axes h4{font-family:Jua,sans-serif;font-weight:400;font-size:19px;margin:0 0 2px}
+.axes>p{margin:0 0 14px;font-size:14px;color:var(--sub)}
+.ax{margin-bottom:14px}
+.ax .lb{display:flex;justify-content:space-between;font-size:15px;color:var(--sub);margin-bottom:5px}
+.ax .lb .w{color:var(--ink);font-family:Jua,sans-serif;font-size:17px}
+.ax .t{display:flex;gap:3px;height:14px}
+.ax .t i{border-radius:9px;background:var(--line)}
+.ax .t i.w{background:var(--acc)}
+h3{font-size:22px;margin:22px 0 10px}
+.friends{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:44px;font-size:16px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px}
+.acts button{min-height:52px;border-radius:16px;border:0;font-family:Jua,sans-serif;font-size:19px}
+.acts .p{background:var(--acc);color:#fff}
+.acts .s{background:var(--line)}
+#toast{text-align:center;font-size:14px;color:var(--sub);min-height:22px;margin-top:8px}
+</style>
+<section id="result">
+  <div class="rc">
+    <div class="rtop">
+      <div class="remo" id="rEmo"></div>
+      <div class="rtype" id="rType"></div>
+      <h2 id="rName"></h2>
+      <div class="rnick" id="rNick"></div>
+    </div>
+    <div class="rbody">
+      <p class="note" id="rNote" hidden></p>
+      <div class="worry"><small id="rPart"></small><b id="rChap"></b></div>
+      <div id="rTraits"></div>
+      <div class="axes" id="rAxes"></div>
+      <h3 id="fTitle">같은 유형의 곤충 친구들</h3>
+      <div class="friends" id="rFriends"></div>
+    </div>
+  </div>
+  <div class="acts">
+    <button class="p" id="copyBtn">결과 복사하기</button>
+    <button class="s" id="againBtn">다시 하기</button>
+  </div>
+  <p id="toast"></p>
+</section>
+
+<style>
+#dex{margin-top:34px;display:none}
+#dex h2{font-size:30px}
+#dex>p{color:var(--sub);font-size:15px;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.cell{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;min-height:44px}
+.cell .e{font-size:32px;display:block}
+.cell .n{font-family:Jua,sans-serif;font-size:17px;display:block}
+.cell .y{font-size:13px;color:var(--sub)}
+.cell.on{border-color:var(--acc)}
+.cell.lock{cursor:default;opacity:.55;border-style:dashed}
+.cell.lock .e{filter:grayscale(1) brightness(.2)}
+.chip.lock{border-style:dashed;color:var(--sub);cursor:default}
+#dexInfo{margin-top:14px}
+.book{margin-top:34px;padding:18px;border-radius:20px;background:var(--leaf);color:#fff}
+.book b{font-family:Jua,sans-serif;font-weight:400;font-size:22px;display:block}
+.book p{margin:6px 0 0;font-size:15px}
+</style>
+<section id="dex">
+  <h2 id="dexTitle">내가 찾은 곤충</h2>
+  <p>숲에는 책 속 30종과 숨은 곤충 1종이 있어요. 다시 하면 다른 곤충을 만날 수도 있어요. 찾은 곤충을 누르면 설명을 볼 수 있어요.</p>
+  <div class="grid" id="grid"></div>
+  <div id="dexInfo"></div>
+</section>
+<div class="book">
+    <b>『곤충도 고민이 많다』</b>
+    <p>조용주 지음 · 데이원 · 제13회 브런치북 종합 부문 대상작. 버틸 것인가, 뛰어오를 것인가. 30종 곤충의 생존 방식으로 우리 삶의 고민을 들여다보는 에세이입니다.</p>
+  </div>
+</div>
+
+<script>
+{
+const PARTS=["","어떻게든 살아남아야 한다는 고민","언제 뛰고 언제 멈춰야 할까에 대한 고민","이 짧은 생을 어떻게 불태울까에 대한 고민","이 얽힌 세상에서 함께 살아가는 고민","번외 · 관찰자의 기록","책에는 없는 숨은 곤충"];
+const TR=b=>b[6]==="*"?`<p class="hid">${b[7]}</p>`:b.slice(6).map((t,i)=>`<div class="trait"><span>${b[2][i]}</span><p>${t}</p></div>`).join("");
+// [이름, 이모지, 유형, 별명, 장 제목, 부, E/I, S/N, T/F, J/P]
+const B=[
+["무당벌레","🐞","ENFJ","정원의 파수꾼","비상(飛上), 준비된 우연",2,"주변 식물과 환경을 오가며 활발히 외부와 상호작용을 한다.","개체보다 전체 흐름과 생태 패턴을 직관적으로 따른다.","주변 생명체와의 관계 속에서 조화를 이루는 행동을 보인다.","일정한 활동 패턴 속에서 역할을 반복 수행하는 질서형이다."],
+["하루살이","🌅","ISFP","찰나의 예술가","뜨거운 찰나를 위하여",3,"외부 개입을 최소화하며 조용히 자신의 생을 유지한다.","현재의 감각과 환경 변화에 즉각적으로 반응하는 존재이다.","강한 관계보다 순간의 정서와 경험에 가치를 두는 생명체이다.","흐름에 맞춰 유연하게 행동하며 주어진 일정에 얽매이지 않는다."],
+["벌","🐝","ESTJ","제국의 설계자","우리가 사라지면 너희가 위험해",4,"집단 내외를 오가며 지속적으로 외부 활동에 적극 참여한다.","꽃과 자원이라는 구체적 대상과 업무에 집중하는 현실 중심형이다.","효율을 기준으로 역할과 기능을 결정하는 구조적인 존재이다.","명확한 규칙과 체계 속에서 질서를 유지하면서 행동한다."],
+["나비","🦋","ENFP","꽃밭의 몽상가","반전의 반전",2,"넓은 공간을 끊임없이 이동하며 다양한 외부 대상과 접촉한다.","주어진 환경에서 연결과 가능성을 탐색해 나가는 직관형 존재이다.","다양한 꽃과 어울리는 아름다움을 바탕으로 행동한다.","일정한 경로에 얽매이지 않고 상황에 따라 자유롭게 이동한다."],
+["나방","🌙","INFP","어둠의 순례자","무모하지만 무모하지 않다",3,"어둠 속에서 최소한의 본능에 의해서만 은밀히 움직인다.","빛이라는 특정 자극에 의미를 부여하고 본능적으로 따른다.","내부의 충동과 감정적 반응을 중심으로 행동을 선택한다.","예측되지 않은 경로를 따라 유동적으로 이동하는 존재이다."],
+["사슴벌레","🪲","ENTJ","곤충나라 검투사","나는 장난감이 아니야",4,"외부의 경쟁 상황에서 적극적으로 자신의 존재감을 드러낸다.","힘과 서열 구조를 기반으로 활동한다.","승리와 효율을 기준으로 신중하게 결정을 내리는 분석형이다.","목표 달성을 위해 일관된 방식으로 행동을 유지하며 살아간다."],
+["개미","🐜","ISTJ","근면 교과서","노는 것도 전략이다",4,"개별 행동보다 집단 구조 속에서 역할을 성실하게 수행한다.","본능적으로 느끼는 현재 작업과 자원 확보에만 집중하는 감각형이다.","개별 기능과 효율을 기준으로 행동을 선택하는 실전형이다.","반복되는 체계 속에서 질서를 절대 유지하며 일관되게 움직인다."],
+["빈대","🛏️","INTP","집요한 생존가","초가삼간을 태우지 않는 법",1,"외부 노출을 철저하게 피하며 은밀하게 숨어들어 기회를 포착한다.","기생 대상인 숙주의 조건에 맞게 흡혈 방식을 결정한다.","자기 생존 논리성을 기준으로 행동을 결정하는 분석형 존재이다.","환경 변화나 상황 변화에 따라 유연하게 행동을 조절해 나간다."],
+["벼룩","🦘","ENTP","도약의 혁명가","뛰어 봤자, 벼룩?",1,"외부 환경을 적극 활용하며 이동 범위를 확장해 나간다.","예측 불가한 도약이라는 방식으로 새로운 가능성을 탐색한다.","효율적 이동을 기준으로 행동을 선택하는 판단형이다.","방향이 고정되지 않고 상황에 따라 유동적으로 움직인다."],
+["베짱이","🎸","ENFP","여름밤의 낭만파","내 안에 둘 다 있다",3,"자유를 즐기며 소리를 통해 외부와 지속적으로 상호작용을 한다.","현실보다 경험과 가능성을 인식하여 우선으로 탐색한다.","감정과 분위기에 따라 행동을 결정하는 경향이 있다.","계획보다 상황 흐름에 따라 유연하게 움직이는 경향이 있다."],
+["잠자리","🎯","ESTP","공중 저격수","느림의 반격",2,"비교적 넓은 영역을 이동하며 외부 자극에 적극 반응한다.","시각적 자극과 움직임에 즉각적으로 반응하는 감각형이다.","사냥 성공을 위해 효율적 판단을 우선으로 행동한다.","상황에 따라 방향과 행동을 빠르게 바꾸어 포식하는 승부사이다."],
+["바퀴벌레","🪳","ISTP","도시의 방랑자","3초, 감정의 롤러코스터",1,"어두운 환경에서 조용하고 은밀하게 행동하며 노출에 민감하다.","환경 변화에 즉각 반응하는 현실 적응형이다.","생존 효율을 기준으로 행동을 선택하는 본능이 뛰어나다.","위기 상황에 따라 유연하게 행동을 바꿀 수 있는 존재이다."],
+["방아깨비","🦗","ESTP","들판의 육상선수","미안해도 재밌었다",2,"외부 환경을 적극 활용하며 공간을 빠르게 이동한다.","자극에 즉각 반응하며 감각 기반 행동을 보인다.","도약 시점과 방향을 효율적으로 판단하는 존재이다.","방향이 고정되지 않고 상황에 맞게 움직인다."],
+["매미","🎤","ENTJ","고독한 성악가","비운의 주인공일까?",3,"강한 소리로 외부에 자신의 존재를 적극적으로 알린다.","긴 준비 과정을 거쳐 특정 시점에 맞추어 활동한다.","번식 효율을 중심으로 적절한 시기에 행동을 결정하는 존재이다.","생애 주기에 맞추어 일정한 방식으로 행동한다."],
+["모기","🦟","ENTP","한밤의 흡혈귀","뜻밖의 채식주의자",1,"욕구에 맞는 숙주를 찾기 위해 외부 환경을 적극적으로 탐색한다.","다양한 조건에서 기회를 포착한다.","생존과 번식을 기준으로 효율적 선택을 한다.","접근 방식과 이동 경로를 상황에 따라 바꿀 수 있다."],
+["반딧불이","✨","INFP","어둠 속 등불","별이 되지 않아도 괜찮아",3,"어둠 속에서 조용히 자신의 영역을 유지한다.","빛이라는 뚜렷한 신호 방식을 통해 의미를 전달한다.","관계 형성과 교감을 위한 신호 중심의 판단 능력을 나타낸다.","일정한 틀 없이 자연스럽게 활동하는 유형이다."],
+["파리","🪰","ESTP","집요한 영업팀장","저녁노을로 사라지다",4,"다양한 환경을 탐색하면서 선택된 대상에게 접근한다.","냄새와 자극에 즉각적으로 반응하는 감각형 존재이다.","빠르고 정확한 판단으로 효율적 행동을 선택하는 유형이다.","이동 경로가 일정하지 않고 상황에 따라 변한다."],
+["사마귀","🥋","INTJ","숲속의 고수","당당함과 허세 사이",4,"외부와 거리를 두고 은밀하게 사냥 기회를 노린다.","사냥감의 이동과 타이밍을 예측하여 공격한다.","계산된 판단으로 결정적 순간에 행동한다.","일정한 방식에 따라 일관된 행동을 유지한다."],
+["메뚜기","🌾","ENTP","들판의 자유인","여름을 뛰어넘다",3,"넓은 공간을 이동하며 외부 환경을 활용하는 능력이 있다.","변화 속에서 먹이를 따라 새로운 이동 경로를 탐색한다.","종족 생존에 유리한 선택을 반복하는 판단형이다.","정해진 공간 내에서 자율적으로 활동하는 존재이다."],
+["귀뚜라미","🎻","INTP","가을밤의 작곡가","가을은 소리로 온다",3,"어둠 속에서 조용히 자신의 리듬을 유지한다.","소리를 통해 패턴과 의미를 구성하는 존재이다.","일정한 구조로 소리를 반복해 나가는 분석형이다.","환경에 따라 소리와 행동을 조정해 나간다."],
+["진딧물","🌿","ISFJ","침묵의 약탈자","누구의 단물을 빨며 사는가?",1,"부드러운 식물에 기생하여 외부 노출 없이 조용히 생활한다.","주어진 환경에 맞춰 안정적으로 자원을 이용한다.","다른 집단과의 관계를 유지하면서 생존을 이어간다.","일정한 방식으로 반복 행동을 유지하는 삶의 방식이다."],
+["물방개","💧","ENTP","물 위의 모험가","우연을 믿는 연습",2,"수면과 지면을 넘나들며 외부 활동을 이어간다.","다양한 환경에 적응하여 활용하는 사고를 지닌다.","사냥과 이동에서 효율을 기준으로 판단한다.","상황에 따라 이동 방식을 유연하게 바꾸는 생활을 한다."],
+["장수풍뎅이","👑","ENTJ","숲의 끝판왕","센 놈만 기억하는 세상",4,"외부 경쟁 속에서 힘과 존재감을 적극적으로 드러낸다.","영역 확장과 서열 확보를 위한 방법을 추구한다.","경쟁에서 승리를 기준으로 행동을 선택한다.","목표 중심으로 일정한 행동 패턴을 유지한다."],
+["땅강아지","⛏️","INTP","대지의 토목공학자","살아남는 길은 정말 하나뿐인가?",2,"땅속에서 외부와 단절된 환경 속에 머문다.","지하 구조를 계획하며 공간 활용을 설계한다.","땅굴의 형성을 효율적으로 수행하는 이론가형이다.","환경 변화에 따라 생활공간을 유연하게 바꿀 수 있다."],
+["이","🤝","ISTJ","숙명의 동반자","이 잡듯이, 마음 알아채기",1,"숙주에만 붙어 살려 외부와 분리된 상태로 살아간다.","현재 환경에 맞춰 안정적으로 생활을 유지하려고 한다.","생존에 필요한 행동만 선택하는 실용주의를 선택한다.","반복적인 생활 방식을 일정하게 유지한다."],
+["바구미","🏠","ISTJ","은둔형 외톨이","은둔형 외톨이, 그가 살아갈 길",1,"식물 내부에만 머물며 외부 노출을 최소화한다.","제한된 환경에 집중하는 감각 중심형이다.","주어진 자원을 효율적으로 활용하는 판단형 존재이다.","행동 패턴의 큰 변화 없이 일정함을 유지하며 생존한다."],
+["소금쟁이","🤸","ENFP","수면 위의 곡예사","균형 있게 힘 빼는 기술",2,"수면 위를 신속하게 이동하며 외부와 지속적으로 접촉한다.","물과 땅 등 경계 환경에서 새로운 가능성을 탐색한다.","환경과의 조화를 기반으로 움직이는 존재이다.","환경의 흐름에 따라 자유롭게 이동하며 생활한다."],
+["좀","📚","ISTP","고전 탐험가","소유의 유효 기간",1,"어둡고 답답한 공간에서 조용히 활동하며 노출을 회피한다.","낡은 재질과 습한 환경에 적응하는 감각 중심형이다.","생존에 필요한 행동만 선택하는 실용주의이다.","상황에 따라 행동을 즉흥적으로 바꾸는 유연성이 있다."],
+["러브버그","💞","ESFJ","동행의 아이콘","불완전한 동행, 완전한 결합",4,"배우자와 함께 외부 활동을 지속적이고 과감하게 이어간다.","현재 환경 조건에 충실하게 반응한다.","오로지 관계 중심으로 행동을 선택하는 정서형이다.","결속을 유지하며 일정한 행동을 반복한다."],
+["거미","🕷️","INTJ","치밀한 기획자","열한 번째 질문 이후",5,"자신만의 은밀한 공간에서 외부와 거리를 두고 활동한다.","그물 구조를 설계하며 포식 환경을 활용한다.","사냥을 위해 계산된 판단을 수행하는 존재이다.","계획된 구조 안에서 질서를 유지하면서 활동한다."],
+["대벌레","🎋","INFJ","작가가 골라 준 숨은 곤충","INFJ 곤충을 묻는 독자에게",6,"*","『곤충도 고민이 많다』에는 INFJ 곤충이 없어요. INFJ의 고유한 특성이 곤충과 결이 너무 달라서 넣지 않았대요. 그래도 INFJ 곤충을 궁금해한 독자를 위해 조용주 작가가 고민 끝에 골라 준 곤충이 바로 대벌레예요. 원래 책에 넣으려다 잘 모르는 사람이 많아 빠진 곤충이고, 혼자서 독립된 목(目)을 이루어 다른 곤충들과 조금 다른 존재예요. 작가의 주관적인 선택이라는 점, 살짝 귀띔해 둘게요."]
+];
+const Q=[
+["숲에 아침 햇살이 들었다. 너는?",[["일단 밖으로! 오늘은 누구를 만날까","E"],["잎 뒤에서 조금 더 쉬다가 천천히 나간다","I"]]],
+["저 언덕에 커다란 꽃밭이 생겼다는 소식!",[["다 같이 가자고 온 숲에 소문낸다","E"],["한산한 시간에 혼자 조용히 들른다","I"]]],
+["긴 하루를 마치고 힘을 채우는 방법은?",[["무리와 함께 노래하고 수다 떨기","E"],["나만의 굴에 들어가 고요히 쉬기","I"]]],
+["처음 보는 연못 앞에 섰다.",[["물 깊이와 먹이가 있는지부터 살핀다","S"],["저 건너편엔 뭐가 있을지 먼저 상상한다","N"]]],
+["선배 곤충이 조언을 해 준다. 더 와닿는 말은?",[["“저 참나무 아래에 먹이가 있어.”","S"],["“바람이 바뀌면 길도 바뀌는 법이지.”","N"]]],
+["곧 겨울이 온다는 소문이 돈다.",[["지금 모을 수 있는 것부터 착실히 모은다","S"],["겨울 다음에 올 봄을 그려 보며 계획한다","N"]]],
+["친구가 거미줄에 걸렸다!",[["줄에서 가장 약한 지점부터 찾는다","T"],["“괜찮아, 내가 있어” 먼저 다독인다","F"]]],
+["무리가 모은 먹이를 나눌 차례.",[["일한 만큼 공정하게 나눈다","T"],["가장 배고픈 친구에게 먼저 준다","F"]]],
+["무리의 결정이 영 마음에 안 든다.",[["이유를 하나하나 따져 반박한다","T"],["분위기가 상하지 않게 돌려 말한다","F"]]],
+["멀리 날아가야 하는 날.",[["경로와 쉴 곳을 미리 정해 둔다","J"],["바람 부는 대로 가다 보면 닿겠지","P"]]],
+["새 보금자리를 짓기로 했다.",[["설계부터 꼼꼼히 하고 시작한다","J"],["일단 파 보면서 그때그때 고친다","P"]]],
+["갑자기 소나기가 쏟아진다!",[["미리 봐 둔 피난처로 곧장 간다","J"],["지금 가장 가까운 잎 아래로 쏙","P"]]],
+["마지막 질문. 요즘 나의 가장 큰 고민은?",[["어떻게든 버티고 살아남는 것",1],["언제 뛰고 언제 멈춰야 할지",2],["이 짧은 시간을 어떻게 불태울지",3],["얽힌 사람들 속에서 함께 사는 법",4]]]
+];
+const AX=[["E","I"],["S","N"],["T","F"],["J","P"]];
+const NM={E:"외향",I:"내향",S:"감각",N:"직관",T:"사고",F:"감정",J:"계획",P:"즉흥"};
+let got=[];
+try{got=JSON.parse(localStorage.getItem("insect-found")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("insect-found",JSON.stringify(got))}catch(e){}};
+const $=id=>document.getElementById(id);
+let ans=[];
+
+const show=id=>{for(const s of ["start","quiz","result","dex"])$(s).style.display=s===id||(s==="dex"&&id==="result")?"block":"none";window.scrollTo(0,0)};
+
+const render=()=>{
+  const i=ans.length,q=Q[i];
+  $("prog").style.width=(i/Q.length*100)+"%";
+  $("qNum").textContent=(i+1)+" / "+Q.length;
+  $("qText").textContent=q[0];
+  $("opts").innerHTML=q[1].map((o,k)=>`<button class="opt" data-k="${k}">${o[0]}</button>`).join("");
+  $("backBtn").style.visibility=i?"visible":"hidden";
+};
+
+const score=()=>{
+  const c={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  ans.slice(0,12).forEach((k,i)=>c[Q[i][1][k][1]]++);
+  return c;
+};
+
+const pick=c=>{
+  const part=Q[12][1][ans[12]][1];
+  const mine=AX.map(([a,b])=>c[a]>=c[b]?a:b).join("");
+  const cost=t=>AX.reduce((s,[a,b],i)=>s+(t[i]===mine[i]?0:Math.abs(c[a]-c[b])),0);
+  const ranked=B.map((b,i)=>({b,i,cost:cost(b[2]),pm:b[5]===part?0:1})).sort((x,y)=>x.cost-y.cost||x.pm-y.pm||x.i-y.i);
+  return {mine,top:ranked[0].b,exact:ranked[0].cost===0,part};
+};
+
+const result=()=>{
+  const c=score(),{mine,top,exact}=pick(c);
+  $("rEmo").textContent=top[1];
+  $("rType").textContent=top[2];
+  $("rName").textContent=top[0];
+  $("rNick").textContent=top[3];
+  const n=$("rNote");
+  n.hidden=exact;
+  if(!exact)n.textContent=`내 유형은 ${mine}이에요. 책 속 30종 가운데 ${mine} 곤충은 없어서, 가장 가까운 곤충을 찾았어요.`;
+  $("rPart").textContent=PARTS[top[5]];
+  $("rChap").textContent="「"+top[4]+"」";
+  $("rTraits").innerHTML=TR(top);
+  $("rAxes").innerHTML=`<h4>나의 성향 점수</h4><p>성향마다 질문 3개씩. 더 많이 고른 쪽이 내 유형이에요.</p>`+AX.map(([a,b],i)=>{
+    const wa=c[a]>c[b];
+    return `<div class="ax"><div class="lb"><span class="${wa?"w":""}">${NM[a]} ${a} · ${c[a]}표</span><span class="${wa?"":"w"}">${c[b]}표 · ${b} ${NM[b]}</span></div><div class="t">${c[a]?`<i class="${wa?"w":""}" style="flex:${c[a]}"></i>`:""}${c[b]?`<i class="${wa?"":"w"}" style="flex:${c[b]}"></i>`:""}</div></div>`;
+  }).join("");
+  if(!got.includes(top[0])){got.push(top[0]);save()}
+  const fr=B.filter(b=>b[2]===top[2]&&b!==top);
+  $("fTitle").style.display=fr.length?"block":"none";
+  $("fTitle").textContent=`같은 ${top[2]} 곤충이 ${fr.length}종 더 있어요`;
+  $("rFriends").innerHTML=fr.map(b=>got.includes(b[0])?`<button class="chip" data-n="${b[0]}">${b[1]} ${b[0]}</button>`:`<span class="chip lock">? 아직 못 만남</span>`).join("");
+  drawDex();
+  $("dexInfo").innerHTML="";
+  $("dex").style.display="block";
+  $("toast").textContent="";
+  window._last=top;
+  show("result");
+};
+
+$("goBtn").onclick=()=>{ans=[];render();show("quiz")};
+$("opts").onclick=e=>{
+  const b=e.target.closest(".opt");if(!b)return;
+  ans.push(+b.dataset.k);
+  ans.length===Q.length?result():render();
+};
+$("backBtn").onclick=()=>{ans.pop();render()};
+$("againBtn").onclick=()=>{ans=[];render();show("quiz")};
+$("copyBtn").onclick=async()=>{
+  const t=window._last;
+  const txt=`나는 『곤충도 고민이 많다』 속 ${t[0]}(${t[2]}) - ${t[3]}! 이 곤충의 고민은 「${t[4]}」. 너는 어떤 곤충일까?`;
+  try{await navigator.clipboard.writeText(txt);$("toast").textContent="복사했어요. 친구에게 붙여 넣어 보세요."}
+  catch(e){$("toast").textContent=txt}
+};
+
+const dex=n=>{
+  const b=B.find(x=>x[0]===n);if(!b)return;
+  for(const c of document.querySelectorAll(".cell"))c.classList.toggle("on",c.dataset.n===n);
+  $("dexInfo").innerHTML=`<div class="rc"><div class="rtop" style="padding:18px"><div class="remo" style="font-size:56px">${b[1]}</div><div class="rtype">${b[2]}</div><h2 style="font-size:34px">${b[0]}</h2><div class="rnick">${b[3]}</div></div><div class="rbody"><div class="worry"><small>${PARTS[b[5]]}</small><b>「${b[4]}」</b></div>${TR(b)}</div></div>`;
+};
+function drawDex(){
+  $("dexTitle").textContent=`내가 찾은 곤충 ${got.length} / ${B.length}`;
+  $("grid").innerHTML=B.map(b=>got.includes(b[0])
+    ?`<button class="cell" data-n="${b[0]}"><span class="e">${b[1]}</span><span class="n">${b[0]}</span><span class="y">${b[2]}</span></button>`
+    :`<div class="cell lock" aria-label="아직 못 찾은 곤충"><span class="e">${b[1]}</span><span class="n">?</span><span class="y">????</span></div>`).join("");
+}
+$("grid").onclick=e=>{const c=e.target.closest("button.cell");if(c){dex(c.dataset.n);$("dexInfo").scrollIntoView({behavior:"smooth",block:"nearest"})}};
+$("rFriends").onclick=e=>{const c=e.target.closest(".chip");if(c){dex(c.dataset.n);$("dex").scrollIntoView({behavior:"smooth"})}};
+}
+</script>
+</body>
+</html>
