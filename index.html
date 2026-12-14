@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나는 어떤 곤충일까</title>
-<meta name="claude:search" content="책 『곤충도 고민이 많다』 부록의 곤충별 MBTI를 바탕으로 한 성격 유형 게임. 숲속 상황 13개에 답하면 나와 닮은 곤충과 그 곤충의 고민, 같은 유형의 곤충 친구들을 보여 준다. 초록 들판 색감의 모바일용 심리 테스트이며, 다시 할 때마다 찾은 곤충이 31칸 도감에 하나씩 채워진다.">
+<meta name="claude:search" content="책 『곤충도 고민이 많다』 부록의 곤충별 MBTI를 바탕으로 한 성격 유형 게임. 숲속 상황 13개에 답하면 나와 닮은 곤충과 그 곤충의 고민, 같은 유형의 곤충 친구들을 보여 준다. 초록 들판 색감의 모바일용 심리 테스트이며, 다시 할 때마다 찾은 곤충이 도감에 하나씩 채워지고 세 번 하면 32종 전체 도감이 열린다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +36,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
     <p>숲속에서 벌어지는 13가지 상황에 답해 보세요. 『곤충도 고민이 많다』에 나오는 30종 곤충 가운데 나와 가장 닮은 곤충을 찾아 드려요.</p>
   </div>
   <button class="go" id="goBtn">숲으로 들어가기</button>
+  <p class="meta" id="hint">3번 하면 숨은 곤충까지 모두 담긴 숲 전체 도감이 열려요.</p>
   <p class="meta">조용주 『곤충도 고민이 많다』 부록 ‘MBTI로 살펴보는 곤충’ 바탕</p>
 </section>
 
@@ -127,6 +128,8 @@ h3{font-size:22px;margin:22px 0 10px}
 .cell .n{font-family:Jua,sans-serif;font-size:17px;display:block}
 .cell .y{font-size:13px;color:var(--sub)}
 .cell.on{border-color:var(--acc)}
+.cell.mine{border-color:var(--acc)}
+.lockline{font-family:Jua,sans-serif;font-size:19px;color:var(--acc);margin:0 0 12px}
 .cell.lock{cursor:default;opacity:.55;border-style:dashed}
 .cell.lock .e{filter:grayscale(1) brightness(.2)}
 .chip.lock{border-style:dashed;color:var(--sub);cursor:default}
@@ -138,7 +141,8 @@ h3{font-size:22px;margin:22px 0 10px}
 </style>
 <section id="dex">
   <h2 id="dexTitle">내가 찾은 곤충</h2>
-  <p>숲에는 책 속 30종과 숨은 곤충 1종이 있어요. 다시 하면 다른 곤충을 만날 수도 있어요. 찾은 곤충을 누르면 설명을 볼 수 있어요.</p>
+  <p>숲에는 책 속 30종과 숨은 곤충 2종이 있어요. 다시 하면 다른 곤충을 만날 수도 있어요. 찾은 곤충을 누르면 설명을 볼 수 있어요.</p>
+  <p class="lockline" id="lockNote"></p>
   <div class="grid" id="grid"></div>
   <div id="dexInfo"></div>
 </section>
@@ -185,7 +189,8 @@ const B=[
 ["좀","📚","ISTP","고전 탐험가","소유의 유효 기간",1,"어둡고 답답한 공간에서 조용히 활동하며 노출을 회피한다.","낡은 재질과 습한 환경에 적응하는 감각 중심형이다.","생존에 필요한 행동만 선택하는 실용주의이다.","상황에 따라 행동을 즉흥적으로 바꾸는 유연성이 있다."],
 ["러브버그","💞","ESFJ","동행의 아이콘","불완전한 동행, 완전한 결합",4,"배우자와 함께 외부 활동을 지속적이고 과감하게 이어간다.","현재 환경 조건에 충실하게 반응한다.","오로지 관계 중심으로 행동을 선택하는 정서형이다.","결속을 유지하며 일정한 행동을 반복한다."],
 ["거미","🕷️","INTJ","치밀한 기획자","열한 번째 질문 이후",5,"자신만의 은밀한 공간에서 외부와 거리를 두고 활동한다.","그물 구조를 설계하며 포식 환경을 활용한다.","사냥을 위해 계산된 판단을 수행하는 존재이다.","계획된 구조 안에서 질서를 유지하면서 활동한다."],
-["대벌레","🎋","INFJ","작가가 골라 준 숨은 곤충","INFJ 곤충을 묻는 독자에게",6,"*","『곤충도 고민이 많다』에는 INFJ 곤충이 없어요. INFJ의 고유한 특성이 곤충과 결이 너무 달라서 넣지 않았대요. 그래도 INFJ 곤충을 궁금해한 독자를 위해 조용주 작가가 고민 끝에 골라 준 곤충이 바로 대벌레예요. 원래 책에 넣으려다 잘 모르는 사람이 많아 빠진 곤충이고, 혼자서 독립된 목(目)을 이루어 다른 곤충들과 조금 다른 존재예요. 작가의 주관적인 선택이라는 점, 살짝 귀띔해 둘게요."]
+["대벌레","🎋","INFJ","소리 없는 숲의 은자","INFJ 곤충을 묻는 독자에게",6,"*","『곤충도 고민이 많다』에는 INFJ 곤충이 없어요. INFJ만의 결이 곤충과 너무 달라서였대요. 그래도 궁금해한 독자를 위해 조용주 작가가 골라 준 곤충이 대벌레예요. 원래 책에 넣으려다 아는 사람이 적어 빠진 곤충으로, 혼자 독립된 목(目)을 이루어요. 작가는 대벌레가 자연 속에서 소리 소문 없이 조용히 움직이는 모습이 INFJ와 닮았다고 봤어요. 사람 성격과 곤충이 꼭 맞을 수는 없으니, 작가의 주관적인 선택으로 즐겨 주세요."],
+["비단벌레","💎","ESFP","한여름 숲의 무대 스타","ESFP 곤충을 묻는 독자에게",6,"*","『곤충도 고민이 많다』에는 ESFP 곤충도 없어요. 조용주 작가는 ‘연예인 같은’ ESFP에 처음엔 베짱이를 떠올렸지만, 베짱이는 이미 ENFP 자리에 있었고 실제 베짱이는 동화 속 놀기 좋아하는 모습과 다르대요. 그래서 고민 끝에 골라 준 곤충이 비단벌레예요. 보는 각도에 따라 빛깔이 바뀌는 금속빛 몸으로 한여름 숲에 나타나고, 신라 사람들은 그 날개로 금동관과 말갖춤을 꾸몄어요. 지금은 천연기념물로 지정돼 보호받는 귀한 곤충이에요. 이 역시 작가의 주관적인 선택이에요."]
 ];
 const Q=[
 ["숲에 아침 햇살이 들었다. 너는?",[["일단 밖으로! 오늘은 누구를 만날까","E"],["잎 뒤에서 조금 더 쉬다가 천천히 나간다","I"]]],
@@ -204,9 +209,10 @@ const Q=[
 ];
 const AX=[["E","I"],["S","N"],["T","F"],["J","P"]];
 const NM={E:"외향",I:"내향",S:"감각",N:"직관",T:"사고",F:"감정",J:"계획",P:"즉흥"};
-let got=[];
-try{got=JSON.parse(localStorage.getItem("insect-found")||"[]")}catch(e){}
-const save=()=>{try{localStorage.setItem("insect-found",JSON.stringify(got))}catch(e){}};
+let got=[],plays=0;
+try{got=JSON.parse(localStorage.getItem("insect-found")||"[]");plays=+localStorage.getItem("insect-plays")||0}catch(e){}
+const save=()=>{try{localStorage.setItem("insect-found",JSON.stringify(got));localStorage.setItem("insect-plays",plays)}catch(e){}};
+const OPEN=3,isOpen=()=>plays>=OPEN,has=n=>isOpen()||got.includes(n);
 const $=id=>document.getElementById(id);
 let ans=[];
 
@@ -251,11 +257,12 @@ const result=()=>{
     const wa=c[a]>c[b];
     return `<div class="ax"><div class="lb"><span class="${wa?"w":""}">${NM[a]} ${a} · ${c[a]}표</span><span class="${wa?"":"w"}">${c[b]}표 · ${b} ${NM[b]}</span></div><div class="t">${c[a]?`<i class="${wa?"w":""}" style="flex:${c[a]}"></i>`:""}${c[b]?`<i class="${wa?"":"w"}" style="flex:${c[b]}"></i>`:""}</div></div>`;
   }).join("");
-  if(!got.includes(top[0])){got.push(top[0]);save()}
+  if(!got.includes(top[0]))got.push(top[0]);
+  plays++;save();
   const fr=B.filter(b=>b[2]===top[2]&&b!==top);
   $("fTitle").style.display=fr.length?"block":"none";
   $("fTitle").textContent=`같은 ${top[2]} 곤충이 ${fr.length}종 더 있어요`;
-  $("rFriends").innerHTML=fr.map(b=>got.includes(b[0])?`<button class="chip" data-n="${b[0]}">${b[1]} ${b[0]}</button>`:`<span class="chip lock">? 아직 못 만남</span>`).join("");
+  $("rFriends").innerHTML=fr.map(b=>has(b[0])?`<button class="chip" data-n="${b[0]}">${b[1]} ${b[0]}</button>`:`<span class="chip lock">? 아직 못 만남</span>`).join("");
   drawDex();
   $("dexInfo").innerHTML="";
   $("dex").style.display="block";
@@ -264,6 +271,7 @@ const result=()=>{
   show("result");
 };
 
+if(plays>0)$("hint").textContent=plays>=OPEN?`숲 전체 도감이 열려 있어요. 지금까지 ${plays}번 했어요.`:`지금까지 ${plays}번 했어요. ${OPEN-plays}번 더 하면 숲 전체 도감이 열려요.`;
 $("goBtn").onclick=()=>{ans=[];render();show("quiz")};
 $("opts").onclick=e=>{
   const b=e.target.closest(".opt");if(!b)return;
@@ -285,9 +293,11 @@ const dex=n=>{
   $("dexInfo").innerHTML=`<div class="rc"><div class="rtop" style="padding:18px"><div class="remo" style="font-size:56px">${b[1]}</div><div class="rtype">${b[2]}</div><h2 style="font-size:34px">${b[0]}</h2><div class="rnick">${b[3]}</div></div><div class="rbody"><div class="worry"><small>${PARTS[b[5]]}</small><b>「${b[4]}」</b></div>${TR(b)}</div></div>`;
 };
 function drawDex(){
-  $("dexTitle").textContent=`내가 찾은 곤충 ${got.length} / ${B.length}`;
-  $("grid").innerHTML=B.map(b=>got.includes(b[0])
-    ?`<button class="cell" data-n="${b[0]}"><span class="e">${b[1]}</span><span class="n">${b[0]}</span><span class="y">${b[2]}</span></button>`
+  const left=OPEN-plays;
+  $("dexTitle").textContent=isOpen()?`숲 전체 도감 ${B.length}종`:`내가 찾은 곤충 ${got.length} / ${B.length}`;
+  $("lockNote").textContent=isOpen()?(plays===OPEN?"숲 전체 도감이 열렸어요! 모든 곤충을 눌러 볼 수 있어요.":"모든 곤충을 눌러 볼 수 있어요. 내가 만난 곤충에는 주황 테두리가 있어요."):`${left}번 더 하면 숲 전체 도감이 열려요.`;
+  $("grid").innerHTML=B.map(b=>has(b[0])
+    ?`<button class="cell${isOpen()&&got.includes(b[0])?" mine":""}" data-n="${b[0]}"><span class="e">${b[1]}</span><span class="n">${b[0]}</span><span class="y">${b[2]}</span></button>`
     :`<div class="cell lock" aria-label="아직 못 찾은 곤충"><span class="e">${b[1]}</span><span class="n">?</span><span class="y">????</span></div>`).join("");
 }
 $("grid").onclick=e=>{const c=e.target.closest("button.cell");if(c){dex(c.dataset.n);$("dexInfo").scrollIntoView({behavior:"smooth",block:"nearest"})}};
