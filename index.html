@@ -329,18 +329,19 @@ async function makeCard(t){
   c.fillStyle="#3f7d20";c.font='34px Jua';c.fillText("pencilprism.github.io/insect-mbti",W/2,1270);
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
-let cardBlob=null,cardFor=null,DL=null;
+let cardBlob=null,cardURL=null,cardFor=null,DL=null;
 try{if(window.claude&&claude.use)claude.use("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
-const prepCard=t=>{cardBlob=null;cardFor=t;makeCard(t).then(b=>{if(cardFor===t)cardBlob=b}).catch(()=>{})};
-const showCard=b=>{const im=$("imgOut");im.src=URL.createObjectURL(b);$("imgBox").style.display="block";$("toast").textContent="";im.scrollIntoView({behavior:"smooth",block:"center"})};
+const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+const prepCard=t=>{cardBlob=null;cardURL=null;cardFor=t;makeCard(t).then(async b=>{if(cardFor!==t)return;cardURL=await toDataURL(b);cardBlob=b}).catch(()=>{})};
+const showCard=b=>{const im=$("imgOut");im.src=cardURL;$("imgBox").style.display="block";$("toast").textContent="";im.scrollIntoView({behavior:"smooth",block:"center"})};
 $("imgBtn").onclick=()=>{
   const t=window._last;
   if(!cardBlob){$("toast").textContent="이미지를 만드는 중이에요. 잠시 뒤 다시 눌러 주세요.";if(cardFor!==t)prepCard(t);return}
-  const name=`나는_${t[0]}.png`,file=new File([cardBlob],name,{type:"image/png"});
+  const name=`insect-mbti-${t[2]}.png`,file=new File([cardBlob],name,{type:"image/png"});
   if(DL){DL.save({filename:name,data:cardBlob}).then(()=>{$("toast").textContent="이미지를 저장했어요."}).catch(e=>{if(!e||e.code!=="declined")showCard(cardBlob)});return}
   if(navigator.canShare&&navigator.share){let ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
     if(ok){navigator.share({files:[file]}).then(()=>{$("toast").textContent=""}).catch(e=>{if(e.name!=="AbortError")showCard(cardBlob)});return}}
-  try{const a=document.createElement("a");a.href=URL.createObjectURL(cardBlob);a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  try{const a=document.createElement("a");a.href=cardURL;a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
   showCard(cardBlob);
 };
 
