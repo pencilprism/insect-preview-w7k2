@@ -100,6 +100,10 @@ h3{font-size:22px;margin:22px 0 10px}
 .acts button{min-height:52px;border-radius:16px;border:0;font-family:Jua,sans-serif;font-size:19px}
 .acts .p{background:var(--acc);color:#fff}
 .acts .s{background:var(--line)}
+.acts .wide{grid-column:1/-1}
+#imgBox{display:none;margin-top:12px;text-align:center}
+#imgBox img{width:100%;max-width:420px;border-radius:16px}
+#imgBox p{font-size:14px;color:var(--sub);margin:6px 0 0}
 #toast{text-align:center;font-size:14px;color:var(--sub);min-height:22px;margin-top:8px}
 </style>
 <section id="result">
@@ -120,10 +124,12 @@ h3{font-size:22px;margin:22px 0 10px}
     </div>
   </div>
   <div class="acts">
-    <button class="p" id="copyBtn">결과 복사하기</button>
-    <button class="s" id="againBtn">다시 하기</button>
+    <button class="p" id="shareBtn">친구에게 공유하기</button>
+    <button class="p" id="imgBtn">결과 이미지 저장</button>
+    <button class="s wide" id="againBtn">다시 하기</button>
   </div>
   <p id="toast"></p>
+  <div id="imgBox"><img id="imgOut" alt="내 곤충 결과 이미지"><p>이미지를 길게 눌러 저장하세요.</p></div>
 </section>
 
 <style>
@@ -143,10 +149,10 @@ h3{font-size:22px;margin:22px 0 10px}
 .cell.lock{cursor:default;opacity:.55;border-style:dashed}
 .chip.lock{border-style:dashed;color:var(--sub);cursor:default}
 #dexInfo{margin-top:14px}
-.book{margin-top:34px;padding:18px;border-radius:20px;background:var(--leaf);color:#fff}
-.book b{font-family:Jua,sans-serif;font-weight:400;font-size:22px;display:block}
+.book{margin-top:28px;padding:12px 14px;border-radius:14px;background:var(--leaf);color:#fff}
+.book b{font-family:Jua,sans-serif;font-weight:400;font-size:16px;display:block}
 .copy{margin-top:28px;text-align:center;font-size:13px;color:var(--sub)}
-.book p{margin:6px 0 0;font-size:15px}
+.book p{margin:3px 0 0;font-size:13px;line-height:1.5}
 </style>
 <section id="dex">
   <h2 id="dexTitle">내가 찾은 곤충</h2>
@@ -278,7 +284,7 @@ const result=()=>{
   $("dexInfo").innerHTML="";
   $("dex").style.display="block";
   $("toast").textContent="";
-  window._last=top;
+  window._last=top;$("imgBox").style.display="none";
   show("result");
 };
 
@@ -292,11 +298,45 @@ $("opts").onclick=e=>{
 };
 $("backBtn").onclick=()=>{ans.pop();render()};
 $("againBtn").onclick=()=>{ans=[];render();show("quiz")};
-$("copyBtn").onclick=async()=>{
-  const t=window._last;
-  const txt=`나는 『곤충도 고민이 많다』 속 ${t[0]}(${t[2]}) - ${t[3]}! 이 곤충의 고민은 「${t[4]}」. 너는 어떤 곤충일까?`;
-  try{await navigator.clipboard.writeText(txt);$("toast").textContent="복사했어요. 친구에게 붙여 넣어 보세요."}
-  catch(e){$("toast").textContent=txt}
+const URL_PUB="https://pencilprism.github.io/insect-mbti/";
+const shareText=t=>`나는 『곤충도 고민이 많다』 속 ${t[0]}(${t[2]}) · ${t[3]}! 너는 어떤 곤충일까?`;
+$("shareBtn").onclick=async()=>{
+  const t=window._last,txt=shareText(t);
+  if(navigator.share){try{await navigator.share({title:"나는 어떤 곤충일까?",text:txt,url:URL_PUB});return}catch(e){if(e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(txt+"\n"+URL_PUB);$("toast").textContent="링크를 복사했어요. 친구에게 붙여 넣어 보세요."}
+  catch(e){$("toast").textContent=txt+" "+URL_PUB}
+};
+const wrap=(c,text,x,y,maxW,lh)=>{let line="",lines=[];for(const ch of text){const tst=line+ch;if(c.measureText(tst).width>maxW&&line){lines.push(line);line=ch}else line=tst}lines.push(line);lines.forEach((l,i)=>c.fillText(l,x,y+i*lh));return y+lines.length*lh};
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function makeCard(t){
+  try{await document.fonts.load('80px Jua');await document.fonts.load('40px "Gowun Dodum"')}catch(e){}
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+  c.fillStyle="#dff0b8";c.fillRect(0,0,W,H);
+  c.fillStyle="#3f7d20";c.beginPath();c.roundRect(60,60,W-120,700,48);c.fill();
+  c.textAlign="center";c.fillStyle="#fff";c.font='38px "Gowun Dodum"';c.fillText("나는 어떤 곤충일까?",W/2,130);
+  c.fillStyle="#f3f9f3";c.beginPath();c.arc(W/2,345,180,0,Math.PI*2);c.fill();
+  if(ILL[t[0]]){const im=await loadImg(ILL[t[0]]);c.save();c.beginPath();c.arc(W/2,345,180,0,Math.PI*2);c.clip();c.drawImage(im,W/2-180,165,360,360);c.restore()}
+  else{c.font='190px sans-serif';c.textBaseline="middle";c.fillText(t[1],W/2,355);c.textBaseline="alphabetic"}
+  c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.roundRect(W/2-110,555,220,64,32);c.fill();
+  c.fillStyle="#fff";c.font='44px Jua';c.fillText(t[2],W/2,602);
+  c.font='104px Jua';c.fillText(t[0],W/2,715);
+  c.fillStyle="#1b2a14";c.font='46px Jua';c.fillText(t[3],W/2,850);
+  c.fillStyle="#ff5a36";c.font='40px Jua';c.fillText("「"+t[4]+"」",W/2,920);
+  c.fillStyle="#1b2a14";c.font='36px "Gowun Dodum"';
+  const desc=t[6]==="*"?"책에는 없지만 조용주 작가가 골라 준 숨은 곤충":t[10];
+  wrap(c,desc,W/2,1010,860,54);
+  c.fillStyle="#4d5f3e";c.font='30px "Gowun Dodum"';c.fillText("조용주 『곤충도 고민이 많다』 · 데이원",W/2,1215);
+  c.fillStyle="#3f7d20";c.font='34px Jua';c.fillText("pencilprism.github.io/insect-mbti",W/2,1270);
+  return new Promise(r=>cv.toBlob(r,"image/png"));
+}
+$("imgBtn").onclick=async()=>{
+  const t=window._last;$("toast").textContent="이미지를 만드는 중이에요…";
+  let blob;try{blob=await makeCard(t)}catch(e){$("toast").textContent="이미지를 만들지 못했어요.";return}
+  const name=`나는_${t[0]}.png`,file=new File([blob],name,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:shareText(t)});$("toast").textContent="";return}catch(e){if(e.name==="AbortError"){$("toast").textContent="";return}}}
+  const url=URL.createObjectURL(blob);
+  try{const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  $("imgOut").src=url;$("imgBox").style.display="block";$("toast").textContent="";
 };
 
 const dex=n=>{
