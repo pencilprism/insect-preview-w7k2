@@ -129,7 +129,7 @@ h3{font-size:22px;margin:22px 0 10px}
     <button class="s wide" id="againBtn">다시 하기</button>
   </div>
   <p id="toast"></p>
-  <div id="imgBox"><img id="imgOut" alt="내 곤충 결과 이미지"><p>이미지를 길게 눌러 저장하세요.</p></div>
+  <div id="imgBox"><img id="imgOut" alt="내 곤충 결과 이미지"><p>저장이 안 되면 이미지를 길게 눌러 저장하세요.</p></div>
 </section>
 
 <style>
@@ -284,7 +284,7 @@ const result=()=>{
   $("dexInfo").innerHTML="";
   $("dex").style.display="block";
   $("toast").textContent="";
-  window._last=top;$("imgBox").style.display="none";
+  window._last=top;$("imgBox").style.display="none";prepCard(top);
   show("result");
 };
 
@@ -329,14 +329,19 @@ async function makeCard(t){
   c.fillStyle="#3f7d20";c.font='34px Jua';c.fillText("pencilprism.github.io/insect-mbti",W/2,1270);
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
-$("imgBtn").onclick=async()=>{
-  const t=window._last;$("toast").textContent="이미지를 만드는 중이에요…";
-  let blob;try{blob=await makeCard(t)}catch(e){$("toast").textContent="이미지를 만들지 못했어요.";return}
-  const name=`나는_${t[0]}.png`,file=new File([blob],name,{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:shareText(t)});$("toast").textContent="";return}catch(e){if(e.name==="AbortError"){$("toast").textContent="";return}}}
-  const url=URL.createObjectURL(blob);
-  try{const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
-  $("imgOut").src=url;$("imgBox").style.display="block";$("toast").textContent="";
+let cardBlob=null,cardFor=null,DL=null;
+try{if(window.claude&&claude.use)claude.use("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
+const prepCard=t=>{cardBlob=null;cardFor=t;makeCard(t).then(b=>{if(cardFor===t)cardBlob=b}).catch(()=>{})};
+const showCard=b=>{const im=$("imgOut");im.src=URL.createObjectURL(b);$("imgBox").style.display="block";$("toast").textContent="";im.scrollIntoView({behavior:"smooth",block:"center"})};
+$("imgBtn").onclick=()=>{
+  const t=window._last;
+  if(!cardBlob){$("toast").textContent="이미지를 만드는 중이에요. 잠시 뒤 다시 눌러 주세요.";if(cardFor!==t)prepCard(t);return}
+  const name=`나는_${t[0]}.png`,file=new File([cardBlob],name,{type:"image/png"});
+  if(DL){DL.save({filename:name,data:cardBlob}).then(()=>{$("toast").textContent="이미지를 저장했어요."}).catch(e=>{if(!e||e.code!=="declined")showCard(cardBlob)});return}
+  if(navigator.canShare&&navigator.share){let ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
+    if(ok){navigator.share({files:[file]}).then(()=>{$("toast").textContent=""}).catch(e=>{if(e.name!=="AbortError")showCard(cardBlob)});return}}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(cardBlob);a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  showCard(cardBlob);
 };
 
 const dex=n=>{
